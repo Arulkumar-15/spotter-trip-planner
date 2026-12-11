@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Vercel / local tooling
+.vercel
+.vercelignore
+.agents/
+skills-lock.json
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
