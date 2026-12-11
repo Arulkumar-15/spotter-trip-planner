@@ -5,6 +5,7 @@ import { MapboxOverlay } from "@deck.gl/mapbox";
 import { HeatmapLayer } from "@deck.gl/aggregation-layers";
 import type { HeatmapPoint, PlanTripResponse, RouteCheckpoint } from "../types/trip";
 import { RISK_COLORS, ROUTE_COLORS } from "../utils/riskColors";
+import { LeafletFallbackMap } from "./LeafletFallbackMap";
 
 export interface FocusedCheckpoint {
   checkpoint: RouteCheckpoint;
@@ -416,13 +417,13 @@ export function RouteMap({
 
   if (mapError) {
     return (
-      <div className="map-container map-fallback">
-        <div className="board-panel map-fallback-card">
-          <strong>Map renderer unavailable in this browser</strong>
-          <p>{mapError}</p>
-          <p>Enable Hardware Acceleration / WebGL in browser settings to view the interactive map. Route planning and risk comparison still work normally.</p>
-        </div>
-      </div>
+      <LeafletFallbackMap
+        trip={trip}
+        selectedRouteId={selectedRouteId}
+        focusedCheckpoint={focusedCheckpoint}
+        hourOffset={hourOffset}
+        heatmapVisible={heatmapVisible}
+      />
     );
   }
 
