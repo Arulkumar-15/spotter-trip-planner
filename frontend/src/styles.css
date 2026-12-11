@@ -95,7 +95,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 10px;
-  z-index: 10;
+  z-index: 1100;
 }
 
 .composer-panel {
@@ -410,7 +410,7 @@ body,
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
-  z-index: 9;
+  z-index: 1090;
   border-radius: 999px;
 }
 
@@ -439,7 +439,7 @@ body,
   flex-direction: column;
   padding: 14px;
   gap: 10px;
-  z-index: 10;
+  z-index: 1100;
 }
 
 .decision-strip {
@@ -671,7 +671,7 @@ body,
   display: flex;
   align-items: center;
   gap: 10px;
-  z-index: 10;
+  z-index: 1100;
 }
 
 .dock-toggle {
