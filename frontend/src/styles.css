@@ -50,6 +50,32 @@ body,
   height: 100%;
 }
 
+.map-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #eef3f9 0%, #e2e8f0 100%);
+}
+
+.map-fallback-card {
+  max-width: 400px;
+  padding: 18px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.map-fallback-card strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.map-fallback-card p {
+  margin: 6px 0 0;
+}
+
 /* Translucent Apple-style floating surface */
 .board-panel {
   background: var(--surface-glass);

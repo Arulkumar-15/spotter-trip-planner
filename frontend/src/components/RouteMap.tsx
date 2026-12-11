@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay } from "@deck.gl/mapbox";
@@ -80,25 +80,46 @@ export function RouteMap({
   const overlayRef = useRef<MapboxOverlay | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const mapLoadedRef = useRef(false);
+  const [mapError, setMapError] = useState<string | null>(null);
 
   // Initialize MapLibre GL + deck.gl overlay once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: BASEMAP_STYLE,
-      center: [-96.5, 39.5],
-      zoom: 4,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: BASEMAP_STYLE,
+        center: [-96.5, 39.5],
+        zoom: 4,
+        canvasContextAttributes: {
+          antialias: true,
+          failIfMajorPerformanceCaveat: false,
+        },
+      });
+    } catch (err) {
+      setMapError(
+        err instanceof Error
+          ? err.message
+          : "WebGL is unavailable in this browser. Enable hardware acceleration to view the map."
+      );
+      return;
+    }
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
-    const overlay = new MapboxOverlay({
-      interleaved: false,
-      layers: [],
-    });
-    map.addControl(overlay as unknown as maplibregl.IControl);
+    let overlay: MapboxOverlay | null = null;
+    try {
+      overlay = new MapboxOverlay({
+        interleaved: false,
+        layers: [],
+      });
+      map.addControl(overlay as unknown as maplibregl.IControl);
+    } catch {
+      // Keep the interactive MapLibre map working even if deck.gl WebGL2 fails
+      overlay = null;
+    }
 
     map.on("load", () => {
       mapLoadedRef.current = true;
@@ -392,6 +413,18 @@ export function RouteMap({
 
     overlay.setProps({ layers: [layer] });
   }, [trip, hourOffset, heatmapVisible]);
+
+  if (mapError) {
+    return (
+      <div className="map-container map-fallback">
+        <div className="board-panel map-fallback-card">
+          <strong>Map renderer unavailable in this browser</strong>
+          <p>{mapError}</p>
+          <p>Enable Hardware Acceleration / WebGL in browser settings to view the interactive map. Route planning and risk comparison still work normally.</p>
+        </div>
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className="map-container" />;
 }
