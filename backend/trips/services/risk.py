@@ -38,11 +38,11 @@ def classify_wind(wind_mph: float, load_weight_lb: float) -> tuple[RiskLevel, st
     - >= 55 mph: No Travel (any load)
     - 45-54 mph and > 30,000 lb: No Travel
     - 35-44 mph and > 40,000 lb: Severe
-    Base wind thresholds (without load override):
-    - < 20 mph: Low
-    - 20-29 mph: Moderate
-    - 30-39 mph: High
-    - 40-54 mph: Severe
+    Base wind thresholds (without load override), matching Spotter brief:
+    - < 25 mph: Low
+    - 25-34 mph: Moderate
+    - 35-44 mph: High
+    - 45-54 mph: Severe
     - >= 55 mph: No Travel
     """
     if wind_mph >= 55.0:
@@ -60,22 +60,22 @@ def classify_wind(wind_mph: float, load_weight_lb: float) -> tuple[RiskLevel, st
             "Wind 35-44 mph with load > 40,000 lb: escalated to Severe",
         )
 
-    if wind_mph >= 40.0:
+    if wind_mph >= 45.0:
         return RiskLevel.SEVERE, None
-    if wind_mph >= 30.0:
+    if wind_mph >= 35.0:
         return RiskLevel.HIGH, None
-    if wind_mph >= 20.0:
+    if wind_mph >= 25.0:
         return RiskLevel.MODERATE, None
     return RiskLevel.LOW, None
 
 
 def classify_rain(rain_in_per_hr: float) -> RiskLevel:
-    """Classify hourly rain (rain + showers, inches/hr)."""
+    """Classify hourly rain (rain + showers, inches/hr) per Spotter brief."""
     if rain_in_per_hr >= 1.0:
         return RiskLevel.NO_TRAVEL
-    if rain_in_per_hr >= 0.6:
+    if rain_in_per_hr >= 0.5:
         return RiskLevel.SEVERE
-    if rain_in_per_hr >= 0.3:
+    if rain_in_per_hr >= 0.25:
         return RiskLevel.HIGH
     if rain_in_per_hr >= 0.1:
         return RiskLevel.MODERATE
@@ -83,14 +83,14 @@ def classify_rain(rain_in_per_hr: float) -> RiskLevel:
 
 
 def classify_snow(snow_in_per_hr: float) -> RiskLevel:
-    """Classify hourly snowfall (inches/hr)."""
-    if snow_in_per_hr >= 2.5:
+    """Classify hourly snowfall (inches/hr) per Spotter brief."""
+    if snow_in_per_hr > 3.0:
         return RiskLevel.NO_TRAVEL
-    if snow_in_per_hr >= 1.5:
+    if snow_in_per_hr >= 2.0:
         return RiskLevel.SEVERE
-    if snow_in_per_hr >= 0.75:
+    if snow_in_per_hr >= 1.0:
         return RiskLevel.HIGH
-    if snow_in_per_hr >= 0.25:
+    if snow_in_per_hr >= 0.5:
         return RiskLevel.MODERATE
     return RiskLevel.LOW
 

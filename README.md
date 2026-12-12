@@ -91,13 +91,13 @@ Response includes:
 Each checkpoint's risk level is the **worst** of wind, rain, and snow:
 
 - **Wind (mph, using `wind_gusts_10m`)**:
-  - Base thresholds: `< 20` Low, `20–29` Moderate, `30–39` High, `40–54` Severe, `>= 55` No Travel
+  - Base thresholds: `< 25` Low, `25–34` Moderate, `35–44` High, `45–54` Severe, `>= 55` No Travel
   - **Load-weight overrides**:
     - `>= 55 mph` -> **No Travel** (any load)
     - `45–54 mph` and `> 30,000 lb` -> **No Travel**
     - `35–44 mph` and `> 40,000 lb` -> **Severe**
-- **Rain (`rain + showers`, inches/hr)**: `< 0.10` Low, `0.10–0.29` Moderate, `0.30–0.59` High, `0.60–0.99` Severe, `>= 1.00` No Travel
-- **Snow (`snowfall`, inches/hr)**: `< 0.25` Low, `0.25–0.74` Moderate, `0.75–1.49` High, `1.50–2.49` Severe, `>= 2.50` No Travel
+- **Rain (`rain + showers`, inches/hr)**: `< 0.10` Low, `0.10–0.24` Moderate, `0.25–0.49` High, `0.50–0.99` Severe, `>= 1.00` No Travel
+- **Snow (`snowfall`, inches/hr)**: `< 0.5` Low, `0.5–0.99` Moderate, `1.0–1.99` High, `2.0–3.0` Severe, `> 3.0` No Travel
 
 ### Segment Attribution & Recommendation Order
 

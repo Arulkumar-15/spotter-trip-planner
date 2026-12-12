@@ -11,9 +11,13 @@ from trips.services.risk import (
 
 def test_base_wind_classification():
     assert classify_wind(10.0, 20000.0)[0] == RiskLevel.LOW
+    assert classify_wind(24.0, 20000.0)[0] == RiskLevel.LOW
     assert classify_wind(25.0, 20000.0)[0] == RiskLevel.MODERATE
-    assert classify_wind(34.0, 20000.0)[0] == RiskLevel.HIGH
-    assert classify_wind(42.0, 20000.0)[0] == RiskLevel.SEVERE
+    assert classify_wind(34.0, 20000.0)[0] == RiskLevel.MODERATE
+    assert classify_wind(35.0, 20000.0)[0] == RiskLevel.HIGH
+    assert classify_wind(44.0, 20000.0)[0] == RiskLevel.HIGH
+    assert classify_wind(45.0, 20000.0)[0] == RiskLevel.SEVERE
+    assert classify_wind(54.0, 20000.0)[0] == RiskLevel.SEVERE
     assert classify_wind(55.0, 10000.0)[0] == RiskLevel.NO_TRAVEL
 
 
@@ -38,7 +42,7 @@ def test_wind_load_weight_rules():
     assert level == RiskLevel.SEVERE
     assert "40,000" in (note or "")
 
-    # 35-44 mph and <= 40,000 lb -> High (for 35-39 mph)
+    # 35-44 mph and <= 40,000 lb -> High
     level, note = classify_wind(38.0, 40000.0)
     assert level == RiskLevel.HIGH
     assert note is None
@@ -47,22 +51,29 @@ def test_wind_load_weight_rules():
 def test_rain_and_snow_thresholds():
     assert classify_rain(0.05) == RiskLevel.LOW
     assert classify_rain(0.15) == RiskLevel.MODERATE
-    assert classify_rain(0.35) == RiskLevel.HIGH
-    assert classify_rain(0.75) == RiskLevel.SEVERE
-    assert classify_rain(1.2) == RiskLevel.NO_TRAVEL
+    assert classify_rain(0.24) == RiskLevel.MODERATE
+    assert classify_rain(0.25) == RiskLevel.HIGH
+    assert classify_rain(0.49) == RiskLevel.HIGH
+    assert classify_rain(0.50) == RiskLevel.SEVERE
+    assert classify_rain(0.99) == RiskLevel.SEVERE
+    assert classify_rain(1.0) == RiskLevel.NO_TRAVEL
 
     assert classify_snow(0.1) == RiskLevel.LOW
+    assert classify_snow(0.49) == RiskLevel.LOW
     assert classify_snow(0.5) == RiskLevel.MODERATE
+    assert classify_snow(0.99) == RiskLevel.MODERATE
     assert classify_snow(1.0) == RiskLevel.HIGH
+    assert classify_snow(1.99) == RiskLevel.HIGH
     assert classify_snow(2.0) == RiskLevel.SEVERE
-    assert classify_snow(2.5) == RiskLevel.NO_TRAVEL
+    assert classify_snow(3.0) == RiskLevel.SEVERE
+    assert classify_snow(3.1) == RiskLevel.NO_TRAVEL
 
 
 def test_classify_conditions_takes_worst_of_three():
     cond = classify_conditions(
         wind_mph=15.0,  # Low
-        rain_in=0.4,  # High
-        snow_in=2.6,  # No Travel
+        rain_in=0.3,  # High
+        snow_in=3.1,  # No Travel
         load_weight_lb=25000.0,
     )
     assert cond.level == RiskLevel.NO_TRAVEL
